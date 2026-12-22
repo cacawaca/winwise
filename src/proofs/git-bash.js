@@ -1,0 +1,130 @@
+import { commit, gitInit } from './helpers.js';
+
+const ARGV = "node -p 'process.argv.slice(1).join()'";
+
+export default [
+  {
+    id: 'slash-options', topic: 'path conversion',
+    claim: 'An argument that starts with `/` is taken for a Unix path and rewritten, so Windows options do not arrive.',
+    wrong: { shell: 'bash', run: 'taskkill /F /PID 999999999', see: 'invalid argument "F:/"', ok: (r) => r.code === 1 && r.err.includes('F:/') },
+    right: { shell: 'bash', run: 'taskkill //F //PID 999999999', see: 'the option arrives; this process does not exist', note: 'Or put `MSYS_NO_PATHCONV=1` before the command.', ok: (r) => r.code === 128 && r.err.includes('999999999') },
+  },
+  {
+    id: 'cmd-c', topic: 'path conversion',
+    claim: '`cmd /c ...` starts an interactive cmd that ignores your command and still returns 0.',
+    wrong: { shell: 'bash', run: 'cmd /c "echo ran" < /dev/null', see: 'the Windows version banner, exit code 0, `ran` is not printed', ok: (r) => r.code === 0 && r.out.includes('Microsoft') && !r.out.includes('ran\n') },
+    right: { shell: 'bash', run: 'cmd //c "echo ran"', ok: (r) => r.out === 'ran\n' },
+  },
+  {
+    id: 'api-path', topic: 'path conversion',
+    claim: 'API routes and container paths are rewritten too, also after `=` and in `a:b` pairs (`docker -v`). `gh api /repos/o/r` fails for this reason.',
+    wrong: { shell: 'bash', run: `${ARGV} /repos/o/r --prefix=/app /c/src:/app`, see: '`C:/Program Files/Git/repos/o/r,--prefix=C:/Program Files/Git/app,C:\\src;C:\\Program Files\\Git\\app`', ok: (r) => /^[A-Z]:\/.+\/repos\/o\/r,--prefix=[A-Z]:\/.+\/app,C:\\src;[A-Z]:\\.+\\app\n$/.test(r.out) },
+    right: { shell: 'bash', run: `MSYS_NO_PATHCONV=1 ${ARGV} /repos/o/r --prefix=/app C:/src:/app`, note: 'For `gh api`, leave out the first slash: `gh api repos/o/r`.', ok: (r) => r.out === '/repos/o/r,--prefix=/app,C:/src:/app\n' },
+  },
+  {
+    id: 'git-ref-dot-path', topic: 'path conversion',
+    claim: '`branch/name:.file` is taken for a list of paths when the branch contains `/` and the file starts with a dot. `HEAD:.gitignore` and `origin/main:src/a.js` are not touched.',
+    setup: ({ write, run }) => { write('.gitignore', 'dist\n'); run(gitInit); commit(run); run('git branch feature/x'); },
+    wrong: { shell: 'bash', run: 'git show feature/x:.gitignore', see: 'fatal: git receives feature\\x;.gitignore', ok: (r) => r.code === 128 && r.err.includes('feature\\x;.gitignore') },
+    right: { shell: 'bash', run: 'MSYS_NO_PATHCONV=1 git show feature/x:.gitignore', ok: (r) => r.out === 'dist\n' },
+  },
+  {
+    id: 'no-pathconv-tmp', topic: 'path conversion',
+    claim: '`MSYS_NO_PATHCONV=1` also stops the conversions you want: `/tmp/x` and `/c/x` then reach Windows programs unchanged. Set it for one command, never with `export`.',
+    setup: ({ write }) => write('f.txt', 'x'),
+    wrong: { shell: 'bash', run: 'MSYS_NO_PATHCONV=1 node -p "fs.existsSync(process.argv[1])" "$PWD/f.txt"', see: '`false`', ok: (r) => r.out === 'false\n' },
+    right: { shell: 'bash', run: 'MSYS_NO_PATHCONV=1 node -p "fs.existsSync(process.argv[1])" "$(cygpath -m "$PWD/f.txt")"', ok: (r) => r.out === 'true\n' },
+  },
+  {
+    id: 'tmp-in-code', topic: 'path conversion',
+    claim: '`/tmp` is `%TEMP%` for bash but `C:\\tmp` for Windows programs. Conversion happens in arguments, not inside code, scripts or JSON.',
+    wrong: { shell: 'bash', run: 'f=$(mktemp); node -p "fs.existsSync(\'$f\')"; rm "$f"', see: '`false`', ok: (r) => r.out === 'false\n' },
+    right: { shell: 'bash', run: 'f=$(mktemp); node -p "fs.existsSync(process.argv[1])" "$f"; node -p "fs.existsSync(\'$(cygpath -m "$f")\')"; rm "$f"', show: 'node -p "fs.existsSync(process.argv[1])" "$f"', note: 'Or write the Windows path into the code with `$(cygpath -m "$f")`.', ok: (r) => r.out === 'true\ntrue\n' },
+  },
+  {
+    id: 'unquoted-backslash', topic: 'quoting',
+    claim: 'Unquoted backslashes vanish.',
+    wrong: { shell: 'bash', run: 'echo C:\\Users\\new', see: '`C:Usersnew`', ok: (r) => r.out === 'C:Usersnew\n' },
+    right: { shell: 'bash', run: "echo 'C:\\Users\\new' C:/Users/new", ok: (r) => r.out === 'C:\\Users\\new C:/Users/new\n' },
+  },
+  {
+    id: 'bash-c-backslashes', needs: ['bash'], topic: 'quoting',
+    claim: 'When a Windows program (Node, Python, a hook runner, some agent versions) starts `bash.exe -c "..."`, every `\\\\` becomes `\\` before bash reads it, even inside single quotes and quoted heredocs.',
+    wrong: { shell: 'node', run: "import { spawnSync } from 'node:child_process';\nconst script = String.raw`printf '%s' 'a\\\\b'`;\nconsole.log(String(spawnSync(process.env.BASH_EXE, ['-c', script]).stdout));", see: '`a\\b`, one backslash is lost', ok: (r) => r.out === 'a\\b\n' },
+    right: { shell: 'node', run: "import { spawnSync } from 'node:child_process';\nconst script = String.raw`printf '%s' 'a\\\\b'`;\nconsole.log(String(spawnSync(process.env.BASH_EXE, ['-s'], { input: script }).stdout));", note: 'Send the script on standard input, or write it to a file. To check your own shell tool, run `printf \'%s\' \'a\\\\b\'` in it.', ok: (r) => r.out === 'a\\\\b\n' },
+  },
+  {
+    id: 'bash-c-length', needs: ['bash'], topic: 'quoting',
+    claim: 'The same route cuts the script after about 8,186 characters, and what is left runs.',
+    wrong: { shell: 'node', run: "import { spawnSync } from 'node:child_process';\nconst script = `echo start; : ${'x '.repeat(5000)}; echo end`;\nconst r = spawnSync(process.env.BASH_EXE, ['-c', script]);\nconsole.log(r.status, String(r.stdout));", see: 'exit code 0, `start`, but no `end`', ok: (r) => r.out.startsWith('0 start') && !r.out.includes('end') },
+    right: { shell: 'node', run: "import { spawnSync } from 'node:child_process';\nconst script = `echo start; : ${'x '.repeat(5000)}; echo end`;\nconst r = spawnSync(process.env.BASH_EXE, ['-s'], { input: script });\nconsole.log(r.status, String(r.stdout));", ok: (r) => r.out.includes('end') },
+  },
+  {
+    id: 'ps-herestring', topic: 'quoting',
+    claim: "PowerShell's `@'...'@` is not a here-string in bash. The text gets an `@` line at the start and end, and nothing fails.",
+    setup: ({ run }) => run(gitInit),
+    wrong: { shell: 'bash', run: "git commit --allow-empty -qm @'\nsubject\n'@; git log -1 --format=%B", show: "git commit --allow-empty -qm @'\nsubject\n'@", see: 'the message is `@`, `subject`, `@`', ok: (r) => r.out.startsWith('@\nsubject\n@') },
+    right: { shell: 'bash', run: "git commit --allow-empty -qF - <<'EOF'\nsubject \"quoted\" $HOME\nEOF\ngit log -1 --format=%B", show: "git commit --allow-empty -qF - <<'EOF'\nsubject \"quoted\" $HOME\nEOF", ok: (r) => r.out.startsWith('subject "quoted" $HOME\n') },
+  },
+  {
+    id: 'nul-file', topic: 'files',
+    claim: '`> nul` creates a real file called `nul`. After that `git add -A` fails, and `del nul` or `Remove-Item nul` cannot remove it.',
+    setup: ({ run }) => run(gitInit),
+    wrong: { shell: 'bash', run: 'echo x > nul; ls; git add -A; echo $?', see: 'a file `nul`; `git add -A` exits with 128', ok: (r) => r.out === 'nul\n128\n' },
+    right: { shell: 'bash', run: 'rm -f nul; echo x > /dev/null; ls; git add -A; echo $?', show: 'echo x > /dev/null', note: 'To remove an existing one: `rm nul` in Git Bash.', ok: (r) => r.out === '0\n' },
+  },
+  {
+    id: 'ln-copies', topic: 'files',
+    claim: '`ln -s` makes a copy by default and reports success. Later changes to the original do not show up.',
+    setup: ({ write }) => write('a', 'old\n'),
+    wrong: { shell: 'bash', run: 'ln -s a b; echo new > a; cat b', see: '`old`', ok: (r) => r.code === 0 && r.out === 'old\n' },
+    right: { shell: 'bash', run: 'mkdir real; cmd //c "mklink /J link real" > /dev/null; echo new > real/f; cat link/f', show: 'cmd //c "mklink /J link real"', note: 'A junction works for folders without special rights. `MSYS=winsymlinks:nativestrict ln -s a b` makes a real link or fails.', ok: (r) => r.out === 'new\n' },
+  },
+  {
+    id: 'crlf-values', topic: 'files',
+    claim: '`read` keeps the CR of a CRLF file or of program output. The value looks right and compares wrong.',
+    setup: ({ write }) => write('v.txt', 'main\r\n'),
+    wrong: { shell: 'bash', run: 'read -r x < v.txt; [ "$x" = main ] && echo same || echo different', see: '`different`', ok: (r) => r.out === 'different\n' },
+    right: { shell: 'bash', run: 'read -r x < <(tr -d \'\\r\' < v.txt); [ "$x" = main ] && echo same || echo different', show: "tr -d '\\r' < v.txt", ok: (r) => r.out === 'same\n' },
+  },
+  {
+    id: 'crlf-script', topic: 'files',
+    claim: 'Git Bash runs a script with CRLF line endings without complaint, so a run here does not prove that it works on Linux, in Docker or in WSL, where it fails with `$\'\\r\': command not found`.',
+    setup: ({ write }) => write('s.sh', '#!/bin/bash\r\nif true; then\r\n  echo ok\r\nfi\r\n'),
+    wrong: { shell: 'bash', run: 'bash s.sh', see: '`ok`', ok: (r) => r.out === 'ok\n' },
+    right: { shell: 'bash', run: 'file s.sh', see: '`with CRLF line terminators`', note: 'Shows the line endings. The failure on Linux is known behaviour, not run here.', ok: (r) => r.out.includes('CRLF') },
+  },
+  {
+    id: 'grep-cr', topic: 'files',
+    claim: '`grep` removes CR before it searches, so looking for `\\r` finds nothing in a CRLF file.',
+    setup: ({ write }) => write('a.txt', 'one\r\ntwo\r\n'),
+    wrong: { shell: 'bash', run: "grep -c $'\\r' a.txt", see: '`0`', ok: (r) => r.out === '0\n' },
+    right: { shell: 'bash', run: "grep -cU $'\\r' a.txt", ok: (r) => r.out === '2\n' },
+  },
+  {
+    id: 'sed-strips-cr', topic: 'files',
+    claim: '`sed -i` rewrites every line of a CRLF file with LF, so a change of one word becomes a diff of the whole file.',
+    setup: ({ write }) => write('a.txt', 'one\r\ntwo\r\n'),
+    wrong: { shell: 'bash', run: "sed -i 's/one/1/' a.txt", see: 'CR is gone from all lines', ok: (r, { read }) => read('a.txt').toString() === '1\ntwo\n' },
+    right: { shell: 'bash', setup: ({ write }) => write('a.txt', 'one\r\ntwo\r\n'), run: "sed -b -i 's/one/1/' a.txt", ok: (r, { read }) => read('a.txt').toString() === '1\r\ntwo\r\n' },
+  },
+  {
+    id: 'chmod-lost', topic: 'files',
+    claim: '`chmod +x` does not reach the repository. The script arrives on Linux without the right to run.',
+    setup: ({ write, run }) => { write('s.sh', '#!/bin/sh\n'); run(gitInit); },
+    wrong: { shell: 'bash', run: 'chmod +x s.sh; git add s.sh; git ls-files -s', see: 'mode 100644', ok: (r) => r.out.startsWith('100644') },
+    right: { shell: 'bash', run: 'git add --chmod=+x s.sh; git ls-files -s', show: 'git add --chmod=+x s.sh', ok: (r) => r.out.startsWith('100755') },
+  },
+  {
+    id: 'background-pid', topic: 'processes',
+    claim: '`$!` is an MSYS process number. `taskkill`, `Stop-Process` and `netstat` use Windows numbers.',
+    wrong: { shell: 'bash', run: 'node -e "setTimeout(() => {}, 9000)" & sleep 0.5; echo $! $(cat /proc/$!/winpid); kill $!', show: 'taskkill //F //PID $!', see: 'the numbers of $! and of the Windows process differ, so this misses or hits another process', ok: (r) => { const [a, b] = r.out.trim().split(' '); return Number(a) > 0 && Number(b) > 0 && a !== b; } },
+    right: { shell: 'bash', run: 'node -e "setTimeout(() => {}, 9000)" & sleep 0.5; taskkill //F //T //PID $(cat /proc/$!/winpid)', show: 'taskkill //F //T //PID $(cat /proc/$!/winpid)', ok: (r) => r.code === 0 },
+  },
+  {
+    id: 'timezone-names', topic: 'programs',
+    claim: 'There is no time zone database: `TZ=Area/City date` prints UTC without an error.',
+    wrong: { shell: 'bash', run: 'TZ=Asia/Tokyo date +%z', see: '`+0000`', ok: (r) => r.code === 0 && r.out === '+0000\n' },
+    right: { shell: 'bash', run: 'node -p "new Date().toLocaleString(\'sv\', { timeZone: \'Asia/Tokyo\' })"', ok: (r) => /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\n$/.test(r.out) },
+  },
+];

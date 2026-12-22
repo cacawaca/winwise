@@ -1,0 +1,14 @@
+{
+  "name": "winwise",
+  "description": "Fewer failed commands for AI agents on Windows",
+  "owner": {
+    "name": "cacawaca"
+  },
+  "plugins": [
+    {
+      "name": "winwise",
+      "source": "./",
+      "description": "Tested traps of PowerShell, Git Bash and cmd, with the command that works"
+    }
+  ]
+}

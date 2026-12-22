@@ -1,0 +1,16 @@
+{
+  "name": "winwise",
+  "version": "0.1.0",
+  "description": "What goes wrong when Claude runs commands on Windows (PowerShell, Git Bash, cmd), and what to run instead. Every claim has a runnable proof.",
+  "license": "MIT",
+  "keywords": [
+    "windows",
+    "powershell",
+    "git-bash",
+    "encoding"
+  ],
+  "author": {
+    "name": "cacawaca"
+  },
+  "repository": "https://github.com/cacawaca/winwise"
+}

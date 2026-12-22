@@ -1,0 +1,333 @@
+{
+  "date": "2026-12-22",
+  "versions": {
+    "windows": "10.0.26300",
+    "ps51": "5.1.26100.10248",
+    "ps7": null,
+    "gitBash": "5.3.15(2)-release",
+    "git": "2.56.0.windows.1",
+    "python": "3.14.0",
+    "node": "22.20.0",
+    "ansiCodePage": 1251,
+    "consoleCodePage": 866
+  },
+  "results": [
+    {
+      "id": "and-and",
+      "status": "ok"
+    },
+    {
+      "id": "env-prefix",
+      "status": "ok"
+    },
+    {
+      "id": "heredoc-in-ps",
+      "status": "ok"
+    },
+    {
+      "id": "dev-null-in-ps",
+      "status": "ok"
+    },
+    {
+      "id": "string-variables",
+      "status": "ok"
+    },
+    {
+      "id": "quoted-program",
+      "status": "ok"
+    },
+    {
+      "id": "redirect-utf16",
+      "status": "ok"
+    },
+    {
+      "id": "utf8-has-bom",
+      "status": "ok"
+    },
+    {
+      "id": "set-content-ansi",
+      "status": "ok"
+    },
+    {
+      "id": "edit-roundtrip",
+      "status": "ok"
+    },
+    {
+      "id": "append-mixed",
+      "status": "ok"
+    },
+    {
+      "id": "script-without-bom",
+      "status": "ok"
+    },
+    {
+      "id": "redirect-patch",
+      "status": "ok"
+    },
+    {
+      "id": "dotnet-directory",
+      "status": "ok"
+    },
+    {
+      "id": "pipe-to-program",
+      "status": "ok"
+    },
+    {
+      "id": "program-output",
+      "status": "ok"
+    },
+    {
+      "id": "quotes-stripped",
+      "status": "ok"
+    },
+    {
+      "id": "quotes-backslash",
+      "status": "ok"
+    },
+    {
+      "id": "empty-argument",
+      "status": "ok"
+    },
+    {
+      "id": "unquoted-braces",
+      "status": "ok"
+    },
+    {
+      "id": "native-failure-ignored",
+      "status": "ok"
+    },
+    {
+      "id": "command-exit-code",
+      "status": "ok"
+    },
+    {
+      "id": "script-exit-code",
+      "status": "ok"
+    },
+    {
+      "id": "select-first",
+      "status": "ok"
+    },
+    {
+      "id": "stderr-is-error",
+      "status": "ok"
+    },
+    {
+      "id": "curl-alias",
+      "status": "ok"
+    },
+    {
+      "id": "iwr-basic-parsing",
+      "status": "ok"
+    },
+    {
+      "id": "unix-flags",
+      "status": "ok"
+    },
+    {
+      "id": "where-alias",
+      "status": "ok"
+    },
+    {
+      "id": "brackets-in-path",
+      "status": "ok"
+    },
+    {
+      "id": "brackets-delete",
+      "status": "ok"
+    },
+    {
+      "id": "json-depth",
+      "status": "ok"
+    },
+    {
+      "id": "json-one-item",
+      "status": "ok"
+    },
+    {
+      "id": "table-truncated",
+      "status": "ok"
+    },
+    {
+      "id": "ps7-operators",
+      "status": "not run",
+      "reason": "PowerShell 7 not found"
+    },
+    {
+      "id": "ps7-encoding",
+      "status": "not run",
+      "reason": "PowerShell 7 not found"
+    },
+    {
+      "id": "ps7-quoting",
+      "status": "not run",
+      "reason": "PowerShell 7 not found"
+    },
+    {
+      "id": "ps7-stderr",
+      "status": "not run",
+      "reason": "PowerShell 7 not found"
+    },
+    {
+      "id": "ps7-curl",
+      "status": "not run",
+      "reason": "PowerShell 7 not found"
+    },
+    {
+      "id": "slash-options",
+      "status": "ok"
+    },
+    {
+      "id": "cmd-c",
+      "status": "ok"
+    },
+    {
+      "id": "api-path",
+      "status": "ok"
+    },
+    {
+      "id": "git-ref-dot-path",
+      "status": "ok"
+    },
+    {
+      "id": "no-pathconv-tmp",
+      "status": "ok"
+    },
+    {
+      "id": "tmp-in-code",
+      "status": "ok"
+    },
+    {
+      "id": "unquoted-backslash",
+      "status": "ok"
+    },
+    {
+      "id": "bash-c-backslashes",
+      "status": "ok"
+    },
+    {
+      "id": "bash-c-length",
+      "status": "ok"
+    },
+    {
+      "id": "ps-herestring",
+      "status": "ok"
+    },
+    {
+      "id": "nul-file",
+      "status": "ok"
+    },
+    {
+      "id": "ln-copies",
+      "status": "ok"
+    },
+    {
+      "id": "crlf-values",
+      "status": "ok"
+    },
+    {
+      "id": "crlf-script",
+      "status": "ok"
+    },
+    {
+      "id": "grep-cr",
+      "status": "ok"
+    },
+    {
+      "id": "sed-strips-cr",
+      "status": "ok"
+    },
+    {
+      "id": "chmod-lost",
+      "status": "ok"
+    },
+    {
+      "id": "background-pid",
+      "status": "ok"
+    },
+    {
+      "id": "timezone-names",
+      "status": "ok"
+    },
+    {
+      "id": "autocrlf",
+      "status": "ok"
+    },
+    {
+      "id": "case-rename-git",
+      "status": "ok"
+    },
+    {
+      "id": "case-rename-folder",
+      "status": "ok"
+    },
+    {
+      "id": "reserved-names",
+      "status": "ok"
+    },
+    {
+      "id": "git-long-path",
+      "status": "ok"
+    },
+    {
+      "id": "folder-in-use",
+      "status": "ok"
+    },
+    {
+      "id": "exe-in-use",
+      "status": "ok"
+    },
+    {
+      "id": "symlink-rights",
+      "status": "ok"
+    },
+    {
+      "id": "spawn-npm",
+      "status": "ok"
+    },
+    {
+      "id": "npm-ps1-policy",
+      "status": "ok"
+    },
+    {
+      "id": "npm-script-env",
+      "status": "ok"
+    },
+    {
+      "id": "kill-tree",
+      "status": "ok"
+    },
+    {
+      "id": "python3-alias",
+      "status": "ok"
+    },
+    {
+      "id": "python-print",
+      "status": "ok"
+    },
+    {
+      "id": "python-open",
+      "status": "ok"
+    },
+    {
+      "id": "same-name",
+      "status": "ok"
+    },
+    {
+      "id": "cmd-errorlevel",
+      "status": "ok"
+    },
+    {
+      "id": "cmd-set-space",
+      "status": "ok"
+    },
+    {
+      "id": "cmd-quotes",
+      "status": "ok"
+    },
+    {
+      "id": "cmd-semicolon",
+      "status": "ok"
+    }
+  ]
+}
