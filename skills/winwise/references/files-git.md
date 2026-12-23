@@ -62,9 +62,9 @@ git -c core.longpaths=true add .
 ## Locks
 
 ### folder-in-use
-A folder that is the current directory of any running process (dev server, terminal, watcher) cannot be deleted or renamed: EBUSY, "being used by another process". Trying again does not help; find and stop that process.
+A folder that is the current directory of any running process (dev server, terminal, watcher) cannot be deleted or renamed: EBUSY (in Node 24 sometimes EPERM), "being used by another process". Trying again does not help; find and stop that process.
 ```js
-// WRONG: EBUSY
+// WRONG: EBUSY or EPERM
 import fs from 'node:fs';
 try { fs.rmSync('d', { recursive: true }); } catch (e) { console.log(e.code); }
 // USE

@@ -19,7 +19,7 @@ console.log(spawnSync('npm --version', { shell: true }).status);
 With `shell: true` cmd parses the line, so quote or refuse untrusted arguments.
 
 ### npm-ps1-policy
-PowerShell prefers `npm.ps1`. Under the default policy of Windows clients (Restricted) it is blocked, `npm.cmd` is not.
+Node 22 and newer also install `npm.ps1`, and PowerShell prefers it. Under the default policy of Windows clients (Restricted) it is blocked, `npm.cmd` is not.
 ```powershell
 # WRONG: PSSecurityException, UnauthorizedAccess
 powershell -NoProfile -ExecutionPolicy Restricted -Command "npm --version"

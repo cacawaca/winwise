@@ -51,7 +51,7 @@ file tool and run the file. That avoids most of this page.
 
 - End a tree with `taskkill /PID <pid> /T /F` (`//PID` in Git Bash). A plain kill leaves the server running. Never `/IM node.exe`: that can end you. [kill-tree]
 - `$!` in Git Bash is not a Windows PID. Use `$(cat /proc/$!/winpid)`. [background-pid]
-- EBUSY on a folder: a running process has it as current directory. Stop that one, do not retry. [folder-in-use]
+- EBUSY or EPERM on a folder: a running process has it as current directory. Stop that one, do not retry. [folder-in-use]
 - A running `.exe` cannot be overwritten, but it can be renamed. [exe-in-use]
 - `New-Item -ItemType Junction` needs no rights, `SymbolicLink` does in 5.1. [symlink-rights]
 - `Rename-Item Lib lib` fails for folders: go through a third name. Avoid the names aux, con, nul, prn. [case-rename-folder, reserved-names]

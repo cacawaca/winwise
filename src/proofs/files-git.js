@@ -41,9 +41,9 @@ export default [
   },
   {
     id: 'folder-in-use', topic: 'locks',
-    claim: 'A folder that is the current directory of any running process (dev server, terminal, watcher) cannot be deleted or renamed: EBUSY, "being used by another process". Trying again does not help; find and stop that process.',
+    claim: 'A folder that is the current directory of any running process (dev server, terminal, watcher) cannot be deleted or renamed: EBUSY (in Node 24 sometimes EPERM), "being used by another process". Trying again does not help; find and stop that process.',
     setup: ({ mkdir, background }) => { mkdir('d'); return background('setTimeout(() => {}, 20000)', { cwd: 'd' }); },
-    wrong: { shell: 'node', run: "import fs from 'node:fs';\ntry { fs.rmSync('d', { recursive: true }); } catch (e) { console.log(e.code); }", see: 'EBUSY', ok: (r, { has }) => r.out === 'EBUSY\n' && has('d') },
+    wrong: { shell: 'node', run: "import fs from 'node:fs';\ntry { fs.rmSync('d', { recursive: true }); } catch (e) { console.log(e.code); }", see: 'EBUSY or EPERM', ok: (r, { has }) => /^(EBUSY|EPERM)\n$/.test(r.out) && has('d') },
     right: { shell: 'node', run: "import fs from 'node:fs';\nimport { execFileSync } from 'node:child_process';\nexecFileSync('taskkill', ['/PID', process.env.CHILD_PID, '/T', '/F']);\nfs.rmSync('d', { recursive: true, maxRetries: 5, retryDelay: 100 });", note: 'Stop your own process by its number first.', ok: (r, { has }) => !has('d') },
   },
   {

@@ -1,3 +1,11 @@
+import { existsSync } from 'node:fs';
+import { delimiter, join } from 'node:path';
+
+/** PowerShell takes npm.ps1 only from the folder where npm is found first. Node has it since version 22. */
+const npmHasPs1 = () => {
+  const folder = (process.env.PATH ?? '').split(delimiter).find((dir) => existsSync(join(dir, 'npm.cmd')));
+  return folder !== undefined && existsSync(join(folder, 'npm.ps1'));
+};
 const PKG = (scripts) => JSON.stringify({ name: 'x', version: '1.0.0', scripts });
 
 export default [
@@ -9,7 +17,8 @@ export default [
   },
   {
     id: 'npm-ps1-policy', topic: 'npm', needs: ['ps51'],
-    claim: 'PowerShell prefers `npm.ps1`. Under the default policy of Windows clients (Restricted) it is blocked, `npm.cmd` is not.',
+    when: () => !npmHasPs1() && 'npm.ps1 not found (Node 22 and newer have it)',
+    claim: 'Node 22 and newer also install `npm.ps1`, and PowerShell prefers it. Under the default policy of Windows clients (Restricted) it is blocked, `npm.cmd` is not.',
     wrong: { shell: 'ps51', run: 'powershell -NoProfile -ExecutionPolicy Restricted -Command "npm --version"', see: 'PSSecurityException, UnauthorizedAccess', ok: (r) => r.err.includes('UnauthorizedAccess') },
     right: { shell: 'ps51', run: 'powershell -NoProfile -ExecutionPolicy Restricted -Command "npm.cmd --version"', note: 'No need to change the policy of the machine.', ok: (r) => /^\d+\.\d+/.test(r.out) },
   },
