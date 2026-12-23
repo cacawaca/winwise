@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const bin = fileURLToPath(new URL('../bin/winwise.js', import.meta.url));
+const bin = fileURLToPath(new URL('../cli/winwise.js', import.meta.url));
 const run = (...args) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8' });
 
 test('bad usage exits with 2 and prints help on stderr', () => {

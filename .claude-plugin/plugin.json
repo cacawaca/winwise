@@ -1,6 +1,6 @@
 {
   "name": "winwise",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "What goes wrong when Claude runs commands on Windows (PowerShell, Git Bash, cmd), and what to run instead. Every claim has a runnable proof.",
   "license": "MIT",
   "keywords": [

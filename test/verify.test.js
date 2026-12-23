@@ -8,7 +8,7 @@ import { cleanEnv, isStoreAlias } from '../src/shells.js';
 const windowsOnly = { skip: process.platform !== 'win32' && 'proofs need Windows' };
 const node = (run, ok) => ({ shell: 'node', run, see: '', ok });
 
-// A few cheap proofs from different shells. The full set takes minutes on a busy PC: `node bin/winwise.js verify`, which CI also runs.
+// A few cheap proofs from different shells. The full set takes minutes on a busy PC: `node cli/winwise.js verify`, which CI also runs.
 const SAMPLE = ['and-and', 'brackets-delete', 'cmd-c', 'nul-file', 'cmd-set-space', 'python-print'];
 
 test('a sample of the proofs holds here', windowsOnly, async () => {

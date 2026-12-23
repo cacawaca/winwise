@@ -1,14 +1,14 @@
 {
   "name": "winwise",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "What goes wrong when AI coding agents run commands on Windows, and what to run instead. A skill in which every claim has a runnable proof.",
   "type": "module",
   "bin": {
-    "winwise": "bin/winwise.js"
+    "winwise": "cli/winwise.js"
   },
   "exports": "./src/index.js",
   "files": [
-    "bin",
+    "cli",
     "src",
     "skills",
     ".claude-plugin",
@@ -19,7 +19,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "docs": "node bin/winwise.js docs --write"
+    "docs": "node cli/winwise.js docs --write"
   },
   "keywords": [
     "claude-code",
